@@ -1,0 +1,5 @@
+# Fabriqué par build.ps1
+*.exe
+
+# Réglages personnels
+*.ini

@@ -1,0 +1,152 @@
+<div align="center">
+
+<img src="docs/icone.png" width="104" alt="Icône de CadreCapture">
+
+# CadreCapture
+
+**Trace une zone, capture-la en photo ou en vidéo, glisse-la dans ton montage.**
+
+Un outil de capture d'écran pour Windows, pensé pour les vidéastes.
+
+![Windows 11](https://img.shields.io/badge/Windows-11-1E9BD7?style=flat-square)
+![C#](https://img.shields.io/badge/C%23-WPF-181A1F?style=flat-square)
+![Formats](https://img.shields.io/badge/formats-9%3A16%20%C2%B7%2016%3A9%20%C2%B7%201%3A1%20%C2%B7%204%3A5%20%C2%B7%204%3A3-D92D34?style=flat-square)
+
+<br>
+
+<img src="docs/apercu.png" width="100%" alt="Le cadre 9:16, la barre d'outils et la poche ouverte à droite">
+
+</div>
+
+## En bref
+
+| | |
+|---|---|
+| 🎯 **Sélection libre** | Le coin suit ta souris au pixel près, dans toutes les directions. |
+| 📐 **Formats prêts** | 9:16, 16:9, 1:1, 4:5, 4:3 ou libre, d'un clic. |
+| 📸 **Photo** | PNG ou JPG, enregistrée et copiée dans le presse-papiers. |
+| 🎬 **Vidéo** | MP4 ou GIF, à 30 ou 60 images/s, avec le son du PC et le micro au choix. |
+| 👜 **La poche** | Tes captures rangées au bord de l'écran, à glisser dans tes applications. |
+| 👻 **Invisible** | Le cadre, la barre et la poche n'apparaissent pas dans tes captures. |
+
+## La sélection
+
+<div align="center">
+<img src="docs/selection.gif" width="100%" alt="Animation : la zone suit la souris dans toutes les directions, puis la barre et la poche s'ouvrent">
+</div>
+
+Le point où tu cliques reste fixe, le coin opposé reste collé à ta souris. Passe de l'autre côté : la zone se retourne. Une fois posée, elle se règle par ses bords et ses coins, et se déplace avec le rond central.
+
+> [!TIP]
+> Garde **Maj** enfoncée pendant le tracé pour imposer le dernier format choisi. Pratique pour un Short en 9:16.
+
+## La poche
+
+Une languette au bord droit de l'écran garde tes 60 captures les plus récentes.
+
+1. **Ouvre-la** d'un clic, ou avec <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>P</kbd>.
+2. **Attrape une capture**, ou clique sur plusieurs pour les prendre ensemble.
+3. **Lâche-les** dans ton application. Les originaux restent dans la poche.
+
+Une pastille bleue compte les captures que tu n'as pas encore vues. Un double-clic ouvre le fichier.
+
+## Installation
+
+Il faut Windows 11. Rien d'autre n'est nécessaire pour les photos.
+
+**1. Installe ffmpeg**, utilisé pour la vidéo :
+
+```powershell
+winget install Gyan.FFmpeg
+```
+
+**2. Télécharge le projet** avec le bouton vert **Code → Download ZIP**, puis décompresse-le.
+
+**3. Fabrique l'application.** Ouvre un terminal dans le dossier du projet et lance :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+```
+
+**4. Ouvre `CadreCapture.exe`**, qui vient d'apparaître dans le dossier.
+
+Aucun logiciel de développement à installer : le script utilise le compilateur déjà présent dans Windows.
+
+## Raccourcis
+
+| Raccourci | Action |
+|---|---|
+| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>X</kbd> | Tracer une zone |
+| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>S</kbd> | Prendre une photo |
+| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>R</kbd> | Démarrer ou arrêter la vidéo |
+| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>P</kbd> | Ouvrir ou fermer la poche |
+| <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>C</kbd> | Afficher ou cacher l'outil |
+| <kbd>Échap</kbd> | Annuler le tracé |
+
+## Réglages
+
+Ils s'ouvrent avec la roue dentée de la barre et sont gardés d'une fois sur l'autre.
+
+| Réglage | Choix |
+|---|---|
+| Image | PNG, JPG |
+| Vidéo | MP4 avec le son, GIF sans le son |
+| Fluidité | 30 ou 60 images/s |
+| Taille | HD 1080 (un cadre 9:16 donne 1080 × 1920) ou taille réelle |
+| Souris en vidéo | Visible, cachée |
+| Dossier | Celui de ton choix |
+
+<details>
+<summary><b>Où sont mes captures ?</b></summary>
+<br>
+
+Dans le dossier `CadreCapture` de ton profil Windows. L'icône de dossier de la barre l'ouvre directement.
+
+Ce n'est pas le dossier Vidéos, car la protection de Windows contre les rançongiciels peut y bloquer les programmes qu'elle ne connaît pas. Si tu choisis un dossier protégé, CadreCapture te prévient et enregistre dans son dossier habituel.
+
+</details>
+
+<details>
+<summary><b>La vidéo ne démarre pas</b></summary>
+<br>
+
+Vérifie que ffmpeg est installé (étape 1), puis relance CadreCapture. Tu peux aussi poser `ffmpeg.exe` à côté de `CadreCapture.exe`. L'outil a été testé avec ffmpeg 9.1 ; une version trop ancienne ne sait pas filmer l'écran de cette façon.
+
+</details>
+
+<details>
+<summary><b>Une application refuse le fichier que je glisse</b></summary>
+<br>
+
+Windows bloque le glisser-déposer vers les applications lancées en administrateur. Relance l'application normalement, ou copie la capture depuis la poche et colle-la.
+
+</details>
+
+## Sous le capot
+
+```text
+src/
+├── App.cs           démarrage, raccourcis, enchaînement des actions
+├── Overlay.cs       écran assombri et tracé de la zone
+├── FrameWindow.cs   cadre posé, poignées et déplacement
+├── Toolbar.cs       barre d'outils et réglages
+├── Pocket.cs        la poche
+├── FileDrag.cs      glisser-déposer et aperçus
+├── ResultCard.cs    fiche affichée après chaque capture
+├── Screenshot.cs    photo
+├── Recorder.cs      vidéo, avec ffmpeg
+├── Audio.cs         son du PC et micro
+├── AppLoopback.cs   son du PC pris avant les effets du pilote
+├── Geometry.cs      calculs du cadre
+├── Settings.cs      réglages et dossier des captures
+└── Native.cs        appels à Windows
+tests/
+└── Tests.cs         essais des calculs du cadre et de l'enregistrement
+```
+
+Pour lancer les essais des calculs, sur 200 000 cadres tirés au hasard :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -TestsOut .\Tests.exe
+.\Tests.exe
+```

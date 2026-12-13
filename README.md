@@ -150,3 +150,7 @@ Pour lancer les essais des calculs, sur 200 000 cadres tirés au hasard :
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -TestsOut .\Tests.exe
 .\Tests.exe
 ```
+
+## Licence
+
+[MIT](LICENSE) : tu peux utiliser, modifier et partager ce projet, même dans un produit payant, en gardant la mention de l'auteur.

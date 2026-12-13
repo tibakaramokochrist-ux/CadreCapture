@@ -14,7 +14,7 @@ using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("CadreCapture")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace CadreCapture
@@ -35,6 +35,9 @@ namespace CadreCapture
         Stopwatch watch;
         string output;
         DispatcherTimer timer;
+        readonly SemaphoreSlim oneRender = new SemaphoreSlim(1);
+        int renders;
+        bool quitting;
 
         [STAThread]
         static void Main(string[] args)
@@ -60,7 +63,7 @@ namespace CadreCapture
             };
             cfg = new Settings(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "CadreCapture.ini"));
             Recorder.Ffmpeg = Recorder.FindFfmpeg();
-            if (Recorder.Ffmpeg != null) Task.Run(delegate { Recorder.Encoder(); });
+            if (Recorder.Ffmpeg != null) Task.Run(delegate { foreach (string u in new string[] { "rapide", "copie", "haute" }) Recorder.Encoder(u); });
 
             ratio = ParseRatio(cfg.Get("format", "9:16"));
             overlay = new Overlay();
@@ -217,12 +220,27 @@ namespace CadreCapture
             });
         }
 
+        int SmallSide(bool allow4K)
+        {
+            string t = cfg.Get("taille", "hd");
+            return t == "reelle" ? 0 : t == "4k" && allow4K ? 2160 : 1080;
+        }
+
+        /// <summary>La haute qualité écrit environ 1 Go par minute pendant la prise : il faut de la marge.</summary>
+        static bool DiskLow(string folder)
+        {
+            try { return new DriveInfo(Path.GetPathRoot(folder)).AvailableFreeSpace < 5L << 30; }
+            catch (ArgumentException) { return false; } // dossier réseau
+            catch (IOException) { return false; }
+            catch (UnauthorizedAccessException) { return false; }
+        }
+
         void Photo()
         {
             if (drawing) return;
             if (!visible) { SetVisible(true); return; }
             int w, h;
-            Geometry.OutputSize(region.W, region.H, ratio, cfg.Get("taille", "hd") == "hd", out w, out h);
+            Geometry.OutputSize(region.W, region.H, ratio, SmallSide(true), out w, out h);
             string f = cfg.NewFile("Image", "." + cfg.Get("image", "png"));
             Screenshot.Save(region, w, h, f);
             bool copied = false;
@@ -261,9 +279,16 @@ namespace CadreCapture
             o.Mouse = cfg.On("souris", true);
             o.SystemSound = cfg.On("son", true);
             o.Mic = cfg.On("micro", false);
-            Geometry.OutputSize(region.W, region.H, ratio, cfg.Get("taille", "hd") == "hd", out o.OutW, out o.OutH);
-            try { output = cfg.NewFile("Video", o.Gif ? ".gif" : ".mp4"); }
+            o.Render = cfg.Get("rendu", "haute");
+            Geometry.OutputSize(region.W, region.H, ratio, SmallSide(o.High), out o.OutW, out o.OutH);
+            try { output = cfg.NewFile("Video", o.Gif ? ".gif" : o.Render == "montage" ? ".mov" : ".mp4"); }
             catch { busy = false; throw; }
+            if (o.High && DiskLow(cfg.Folder))
+            {
+                busy = false;
+                bar.Say("Il reste moins de 5 Go sur ce disque, trop peu pour la haute qualité. Fais de la place, ou choisis le rendu Rapide dans les réglages.", 15, null);
+                return;
+            }
             Recorder r = new Recorder(o, output);
             frame.SetRecording(true);
             bar.SetRecording(true);
@@ -299,20 +324,54 @@ namespace CadreCapture
             bar.ShowClock("Fin…", false);
             Recorder r = recorder;
             string f = output, error;
-            try { error = await Task.Run<string>(delegate { return r.Stop(); }); }
+            try { error = await Task.Run<string>(delegate { return r.Stop() ?? (r.High ? null : r.Finish(null)); }); }
             catch (Exception e) { error = e.Message; }
             timer.Stop();
             recorder = null;
             busy = false;
             frame.SetRecording(false);
             bar.SetRecording(false);
-            if (error != null) bar.Say("Problème : " + error, 15, null);
-            else
-            {
-                ResultCard.Present(f, f.EndsWith(".gif") ? "GIF enregistré" : "Vidéo enregistrée", MonitorOf(region));
-                if (r.Warning != null) bar.Say(r.Warning, 10, null);
-            }
+            if (error == null && r.High) { Task t = Render(r, f); }
+            else Finished(r, f, error);
         }
+
+        void Finished(Recorder r, string f, string error)
+        {
+            if (error != null) { bar.Say("Problème : " + error, 15, null); return; }
+            ResultCard.Present(f, f.EndsWith(".gif") ? "GIF enregistré" : "Vidéo enregistrée", MonitorOf(region));
+            if (r.Warning != null) bar.Say(r.Warning, 10, null);
+        }
+
+        /// <summary>Rendu haute qualité en arrière-plan, un à la fois ; l'outil reste utilisable.</summary>
+        async Task Render(Recorder r, string f)
+        {
+            renders++;
+            ShowRender(0);
+            await oneRender.WaitAsync();
+            string error;
+            try
+            {
+                IProgress<double> p = new Progress<double>(ShowRender);
+                error = await Task.Run<string>(delegate { return r.Finish(p.Report); });
+            }
+            catch (Exception e) { error = e.Message; }
+            oneRender.Release();
+            renders--;
+            if (renders == 0) { bar.ShowRender(null); tray.Text = "CadreCapture"; }
+            Finished(r, f, error);
+            if (error != null) quitting = false; // on reste ouvert pour que le message soit lu
+            if (quitting && renders == 0 && recorder == null) Quit();
+        }
+
+        void ShowRender(double done)
+        {
+            if (renders == 0) return; // dernière annonce arrivée après la fin
+            string t = "Rendu haute qualité : " + (int)(done * 100) + " %" + (renders > 1 ? " (encore " + (renders - 1) + " après)" : "");
+            bar.ShowRender(t);
+            tray.Text = "CadreCapture - " + t;
+        }
+
+        void Quit() { tray.Visible = false; Shutdown(); }
 
         bool Hotkeys()
         {
@@ -349,8 +408,10 @@ namespace CadreCapture
             {
                 if (busy) return;
                 if (recorder != null) await StopVideo();
-                tray.Visible = false;
-                Shutdown();
+                if (renders == 0) { Quit(); return; }
+                quitting = true;
+                SetVisible(true);
+                bar.Say("Un rendu est en cours. CadreCapture se fermera tout seul juste après.", 12, null);
             });
             tray.ContextMenuStrip = m;
             tray.Visible = true;

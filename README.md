@@ -26,6 +26,7 @@ Un outil de capture d'écran pour Windows, pensé pour les vidéastes.
 | 📐 **Formats prêts** | 9:16, 16:9, 1:1, 4:5, 4:3 ou libre, d'un clic. |
 | 📸 **Photo** | PNG ou JPG, enregistrée et copiée dans le presse-papiers. |
 | 🎬 **Vidéo** | MP4 ou GIF, à 30 ou 60 images/s, avec le son du PC et le micro au choix. |
+| 💎 **Haute qualité** | Rendu soigné jusqu'en 4K, ou ProRes 422 HQ pour le montage. |
 | 👜 **La poche** | Tes captures rangées au bord de l'écran, à glisser dans tes applications. |
 | 👻 **Invisible** | Le cadre, la barre et la poche n'apparaissent pas dans tes captures. |
 
@@ -49,6 +50,21 @@ Une languette au bord droit de l'écran garde tes 60 captures les plus récentes
 3. **Lâche-les** dans ton application. Les originaux restent dans la poche.
 
 Une pastille bleue compte les captures que tu n'as pas encore vues. Un double-clic ouvre le fichier.
+
+## La qualité
+
+Pendant l'enregistrement, CadreCapture garde une copie presque parfaite de l'écran. Le rendu soigné se fait après l'arrêt, en arrière-plan : la barre affiche son avancement et tu peux continuer à travailler.
+
+| Rendu | Fichier | Pour quoi faire |
+|---|---|---|
+| **Rapide** | MP4, HD au maximum | Partager tout de suite |
+| **Haute qualité** (par défaut) | MP4, son à 320 kb/s | Publier, ou monter sans alourdir le projet |
+| **Montage (ProRes)** | MOV en ProRes 422 HQ, son non compressé | La meilleure image dans un logiciel de montage |
+
+La taille **4K** garde des couleurs plus fines autour du texte et des petits détails. Elle agrandit l'image de ton écran, elle n'invente pas de détails.
+
+> [!IMPORTANT]
+> Le ProRes est très lourd : compte 1 à 2 Go par minute en HD, et bien plus en 4K. La haute qualité demande au moins 5 Go libres.
 
 ## Installation
 
@@ -100,8 +116,9 @@ Ils s'ouvrent avec la roue dentée de la barre et sont gardés d'une fois sur l'
 |---|---|
 | Image | PNG, JPG |
 | Vidéo | MP4 avec le son, GIF sans le son |
+| Rendu | Rapide, haute qualité, montage (ProRes) |
 | Fluidité | 30 ou 60 images/s |
-| Taille | HD 1080 (un cadre 9:16 donne 1080 × 1920) ou taille réelle |
+| Taille | HD 1080 (un cadre 9:16 donne 1080 × 1920), 4K (2160 × 3840) ou taille réelle |
 | Souris en vidéo | Visible, cachée |
 | Dossier | Celui de ton choix |
 

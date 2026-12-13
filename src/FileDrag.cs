@@ -16,7 +16,7 @@ namespace CadreCapture
     {
         static readonly Dictionary<string, ImageSource> cache = new Dictionary<string, ImageSource>();
 
-        public static bool IsVideo(string file) { return file.EndsWith(".mp4") || file.EndsWith(".gif"); }
+        public static bool IsVideo(string file) { return file.EndsWith(".mp4") || file.EndsWith(".mov") || file.EndsWith(".gif"); }
 
         /// <summary>Renvoie null si l'aperçu n'est pas possible.</summary>
         public static async Task<ImageSource> Load(string file)

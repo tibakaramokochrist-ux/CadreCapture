@@ -272,7 +272,7 @@ namespace CadreCapture
                 foreach (FileInfo f in d.GetFiles())
                 {
                     string e = f.Extension.ToLowerInvariant();
-                    bool video = e == ".mp4" || e == ".gif", photo = e == ".png" || e == ".jpg";
+                    bool video = e == ".mp4" || e == ".mov" || e == ".gif", photo = e == ".png" || e == ".jpg";
                     if (f.Name.Contains(".tmp.") || !(video || photo)) continue;
                     if (filter == "Vidéos" && !video || filter == "Photos" && !photo) continue;
                     all.Add(f);

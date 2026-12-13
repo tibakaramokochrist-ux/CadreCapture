@@ -109,7 +109,7 @@ namespace CadreCapture
 
         readonly Dictionary<string, Chip> options = new Dictionary<string, Chip>();
         readonly StackPanel idle = Row(), recording = Row(), settings = new StackPanel();
-        readonly TextBlock size = Label("", 13), clock = Label("00:00", 16), status = Label("", 12.5);
+        readonly TextBlock size = Label("", 13), clock = Label("00:00", 16), status = Label("", 12.5), render = Label("", 12.5);
         readonly System.Windows.Shapes.Ellipse dot = new System.Windows.Shapes.Ellipse();
         readonly DispatcherTimer statusTimer = new DispatcherTimer();
         readonly Settings cfg;
@@ -249,10 +249,17 @@ namespace CadreCapture
             settings.Visibility = Visibility.Collapsed;
             SettingRow("Image", delegate(Panel p) { Choice(p, "image", "png", "png|PNG|Qualité parfaite", "jpg|JPG|Fichier plus léger"); });
             SettingRow("Vidéo", delegate(Panel p) { Choice(p, "video", "mp4", "mp4|MP4|Pour le montage, avec le son", "gif|GIF|Boucle animée, sans son"); });
+            SettingRow("Rendu", delegate(Panel p)
+            {
+                Choice(p, "rendu", "haute", "rapide|Rapide|Prêt tout de suite, un peu moins net. La 4K y est ramenée à la HD",
+                    "haute|Haute qualité|MP4 très peu compressé. Le rendu se fait après l'arrêt, en arrière-plan",
+                    "montage|Montage (ProRes)|Fichier MOV, la meilleure image pour un logiciel de montage. Très lourd : 1 à 2 Go par minute en HD");
+            });
             SettingRow("Fluidité", delegate(Panel p) { Choice(p, "fps", "30", "30|30 images/s", "60|60 images/s"); });
             SettingRow("Taille", delegate(Panel p)
             {
-                Choice(p, "taille", "hd", "hd|HD 1080|9:16 donne 1080 × 1920, 16:9 donne 1920 × 1080", "reelle|Taille réelle|Les pixels de l'écran, sans agrandir");
+                Choice(p, "taille", "hd", "hd|HD 1080|9:16 donne 1080 × 1920, 16:9 donne 1920 × 1080",
+                    "4k|4K|9:16 donne 2160 × 3840, 16:9 donne 3840 × 2160. Couleurs plus fines, rendu plus long", "reelle|Taille réelle|Les pixels de l'écran, sans agrandir");
             });
             SettingRow("Souris en vidéo", delegate(Panel p) { Choice(p, "souris", "1", "1|Visible", "0|Cachée"); });
             SettingRow("Dossier", delegate(Panel p) { p.Children.Add(Button(null, "Changer de dossier…", null, "choisir")); });
@@ -273,10 +280,12 @@ namespace CadreCapture
             {
                 if (statusClick != null) { e.Handled = true; statusClick(); }
             };
+            render.Margin = new Thickness(10, 5, 10, 4);
+            render.Visibility = Visibility.Collapsed;
             statusTimer.Tick += delegate { statusTimer.Stop(); status.Visibility = Visibility.Collapsed; };
 
             StackPanel all = new StackPanel();
-            all.Children.Add(idle); all.Children.Add(recording); all.Children.Add(settings); all.Children.Add(status);
+            all.Children.Add(idle); all.Children.Add(recording); all.Children.Add(settings); all.Children.Add(render); all.Children.Add(status);
             Border box = new Border();
             box.Background = Chip.Make(0xF5, 0x18, 0x1A, 0x1F);
             box.BorderBrush = Chip.Make(0x40, 0xFF, 0xFF, 0xFF);
@@ -302,6 +311,13 @@ namespace CadreCapture
         }
 
         public void ShowClock(string text, bool dotOn) { clock.Text = text; dot.Opacity = dotOn ? 1 : 0.25; }
+
+        /// <summary>Avancement du rendu en arrière-plan ; null pour l'effacer.</summary>
+        public void ShowRender(string text)
+        {
+            render.Text = text ?? "";
+            render.Visibility = text == null ? Visibility.Collapsed : Visibility.Visible;
+        }
 
         public void Say(string message, double seconds, Action onClick)
         {

@@ -56,14 +56,17 @@ namespace CadreCapture
                 if (failed > 10) break;
             }
             int w, h;
-            Geometry.OutputSize(606, 1076, 9 / 16.0, true, out w, out h); Check(w == 1080 && h == 1920, "9:16 HD");
-            Geometry.OutputSize(800, 450, 16 / 9.0, true, out w, out h); Check(w == 1920 && h == 1080, "16:9 HD");
-            Geometry.OutputSize(800, 1000, 4 / 5.0, true, out w, out h); Check(w == 1080 && h == 1350, "4:5 HD");
-            Geometry.OutputSize(1900, 32, 0, true, out w, out h); Check(w <= 3840 && h >= 32, "bande " + w + "x" + h);
+            Geometry.OutputSize(606, 1076, 9 / 16.0, 1080, out w, out h); Check(w == 1080 && h == 1920, "9:16 HD");
+            Geometry.OutputSize(800, 450, 16 / 9.0, 1080, out w, out h); Check(w == 1920 && h == 1080, "16:9 HD");
+            Geometry.OutputSize(800, 1000, 4 / 5.0, 1080, out w, out h); Check(w == 1080 && h == 1350, "4:5 HD");
+            Geometry.OutputSize(1900, 32, 0, 1080, out w, out h); Check(w <= 3840 && h >= 32, "bande " + w + "x" + h);
+            Geometry.OutputSize(606, 1076, 9 / 16.0, 2160, out w, out h); Check(w == 2160 && h == 3840, "9:16 4K");
+            Geometry.OutputSize(1920, 800, 0, 2160, out w, out h); Check(w == 3840 && h == 1600, "bande 4K " + w + "x" + h);
+            Geometry.OutputSize(500, 300, 0, 0, out w, out h); Check(w == 500 && h == 300, "taille réelle");
         }
 
         // Tests.exe                                  : calculs du cadre
-        // Tests.exe rec x,y,w,h ow,oh fps sec sortie [micro]
+        // Tests.exe rec x,y,w,h ow,oh fps sec sortie [rapide|haute|montage] [micro]
         static int Main(string[] a)
         {
             if (a.Length == 0)
@@ -78,17 +81,18 @@ namespace CadreCapture
             o.Monitor = Native.MonitorAt(o.Region.X, o.Region.Y);
             o.Screen = Native.MonitorBounds(o.Monitor, false);
             o.OutW = int.Parse(s[0]); o.OutH = int.Parse(s[1]); o.Fps = int.Parse(a[3]);
-            o.Mouse = true; o.SystemSound = true; o.Mic = a.Length > 6;
+            o.Mouse = true; o.SystemSound = true; o.Mic = a.Length > 7;
+            if (a.Length > 6) o.Render = a[6];
             o.Gif = a[5].EndsWith(".gif");
             Recorder.Ffmpeg = Recorder.FindFfmpeg();
-            Console.WriteLine("encodeur " + Recorder.Encoder() + " ; écran " + o.Screen);
+            Console.WriteLine("encodeur " + Recorder.Encoder(o.High ? "copie" : "rapide") + " ; écran " + o.Screen);
             Screenshot.Save(o.Region, o.OutW, o.OutH, a[5] + ".png");
             Recorder rec = new Recorder(o, a[5]);
             rec.Start();
             for (int i = 0; i < 100 && !rec.Running && !rec.Dead; i++) Thread.Sleep(50);
             Console.WriteLine("demarre=" + rec.Running);
             Thread.Sleep((int)(double.Parse(a[4], System.Globalization.CultureInfo.InvariantCulture) * 1000));
-            Console.WriteLine("resultat=" + (rec.Stop() ?? "OK") + " ; avertissement=" + (rec.Warning ?? "aucun"));
+            Console.WriteLine("resultat=" + (rec.Stop() ?? rec.Finish(null) ?? "OK") + " ; avertissement=" + (rec.Warning ?? "aucun"));
             return 0;
         }
     }

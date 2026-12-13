@@ -119,14 +119,14 @@ namespace CadreCapture
             return Clean(b.X + (b.W - w) / 2, b.Y + (b.H - h) / 2, w, h, b);
         }
 
-        /// <summary>Taille du fichier : réelle, ou petit côté à 1080 px.</summary>
-        public static void OutputSize(int w, int h, double ratio, bool hd, out int ow, out int oh)
+        /// <summary>Taille du fichier : petit côté à small px (1080 ou 2160), ou réelle si small vaut 0.</summary>
+        public static void OutputSize(int w, int h, double ratio, int small, out int ow, out int oh)
         {
             ow = w; oh = h;
-            if (!hd) return;
+            if (small == 0) return;
             double r = ratio > 0 ? ratio : (double)w / h;
-            if (r >= 1) { oh = 1080; ow = (int)Math.Round(1080 * r / 2) * 2; }
-            else { ow = 1080; oh = (int)Math.Round(1080 / r / 2) * 2; }
+            if (r >= 1) { oh = small; ow = (int)Math.Round(small * r / 2) * 2; }
+            else { ow = small; oh = (int)Math.Round(small / r / 2) * 2; }
             int big = Math.Max(ow, oh);
             if (big <= 3840) return;
             // Bande très allongée : on limite le grand côté, sinon la vidéo serait illisible.

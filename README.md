@@ -12,7 +12,7 @@ Un outil de capture d'écran pour Windows, pensé pour les vidéastes.
 ![C#](https://img.shields.io/badge/C%23-WPF-181A1F?style=flat-square)
 ![Formats](https://img.shields.io/badge/formats-9%3A16%20%C2%B7%2016%3A9%20%C2%B7%201%3A1%20%C2%B7%204%3A5%20%C2%B7%204%3A3-D92D34?style=flat-square)
 
-<br>
+### [⬇️ Télécharger pour Windows](https://github.com/tibakaramokochrist-ux/CadreCapture/releases/latest/download/CadreCapture.exe)
 
 <img src="docs/apercu.png" width="100%" alt="Le cadre 9:16, la barre d'outils et la poche ouverte à droite">
 
@@ -52,25 +52,34 @@ Une pastille bleue compte les captures que tu n'as pas encore vues. Un double-cl
 
 ## Installation
 
-Il faut Windows 11. Rien d'autre n'est nécessaire pour les photos.
+Il faut Windows 11.
 
-**1. Installe ffmpeg**, utilisé pour la vidéo :
+**1. Télécharge [CadreCapture.exe](https://github.com/tibakaramokochrist-ux/CadreCapture/releases/latest/download/CadreCapture.exe)** et range-le dans un dossier à lui : il y garde ses réglages.
+
+**2. Installe ffmpeg**, utilisé pour la vidéo. Les photos marchent sans. Dans un terminal :
 
 ```powershell
 winget install Gyan.FFmpeg
 ```
 
-**2. Télécharge le projet** avec le bouton vert **Code → Download ZIP**, puis décompresse-le.
+**3. Ouvre `CadreCapture.exe`.**
 
-**3. Fabrique l'application.** Ouvre un terminal dans le dossier du projet et lance :
+> [!NOTE]
+> L'application n'est pas signée, donc Windows peut afficher un avertissement à la première ouverture. Si tu l'as bien téléchargée depuis cette page, clique sur **Informations complémentaires**, puis **Exécuter quand même**. Tu peux aussi la fabriquer toi-même à partir du code.
+
+<details>
+<summary><b>La fabriquer soi-même</b></summary>
+<br>
+
+Télécharge le projet avec le bouton vert **Code → Download ZIP**, décompresse-le, ouvre un terminal dans son dossier et lance :
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-**4. Ouvre `CadreCapture.exe`**, qui vient d'apparaître dans le dossier.
+`CadreCapture.exe` apparaît dans le dossier. Aucun logiciel de développement à installer : le script utilise le compilateur déjà présent dans Windows.
 
-Aucun logiciel de développement à installer : le script utilise le compilateur déjà présent dans Windows.
+</details>
 
 ## Raccourcis
 
@@ -110,7 +119,7 @@ Ce n'est pas le dossier Vidéos, car la protection de Windows contre les rançon
 <summary><b>La vidéo ne démarre pas</b></summary>
 <br>
 
-Vérifie que ffmpeg est installé (étape 1), puis relance CadreCapture. Tu peux aussi poser `ffmpeg.exe` à côté de `CadreCapture.exe`. L'outil a été testé avec ffmpeg 9.1 ; une version trop ancienne ne sait pas filmer l'écran de cette façon.
+Vérifie que ffmpeg est installé (étape 2), puis relance CadreCapture. Tu peux aussi poser `ffmpeg.exe` à côté de `CadreCapture.exe`. L'outil a été testé avec ffmpeg 9.1 ; une version trop ancienne ne sait pas filmer l'écran de cette façon.
 
 </details>
 

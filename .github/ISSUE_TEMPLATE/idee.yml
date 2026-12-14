@@ -1,0 +1,24 @@
+name: 💡 Proposer une idée
+description: Une fonction en plus, ou une amélioration
+title: "[Idée] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Quel est ton besoin ?
+      description: Ce que tu veux faire, et ce qui te bloque aujourd'hui.
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Ton idée
+      description: Comment ça marcherait, à ton avis ?
+    validations:
+      required: true
+  - type: textarea
+    id: autre
+    attributes:
+      label: Autre chose ?
+      description: Un exemple, un dessin, un outil qui le fait déjà…

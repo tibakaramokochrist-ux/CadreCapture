@@ -1,0 +1,61 @@
+name: 🐞 Signaler un bug
+description: Quelque chose ne marche pas comme prévu
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Que se passe-t-il ?
+      description: Dis ce que tu vois, et ce que tu attendais à la place.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Comment le reproduire ?
+      placeholder: |
+        1. J'ouvre CadreCapture
+        2. Je trace une zone en 9:16
+        3. Je clique sur…
+    validations:
+      required: true
+  - type: dropdown
+    id: partie
+    attributes:
+      label: Quelle partie est concernée ?
+      options:
+        - Tracé de la zone
+        - Photo
+        - Vidéo
+        - Son
+        - La poche
+        - Réglages
+        - Installation ou démarrage
+        - Autre
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version de CadreCapture
+      placeholder: "1.1.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Version de Windows
+      description: Touche Windows + R, puis tape winver.
+    validations:
+      required: true
+  - type: input
+    id: ffmpeg
+    attributes:
+      label: Version de ffmpeg (pour un problème de vidéo)
+      description: Dans un terminal, tape ffmpeg -version.
+  - type: textarea
+    id: captures
+    attributes:
+      label: Captures ou détails en plus
+      description: Cache tes informations personnelles avant d'envoyer une image.

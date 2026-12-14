@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 Lire le mode d'emploi
+    url: https://github.com/tibakaramokochrist-ux/CadreCapture#readme
+    about: Installation, raccourcis et problèmes fréquents

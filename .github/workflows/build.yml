@@ -1,0 +1,30 @@
+name: Fabrication
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fabriquer l'application
+        shell: pwsh
+        run: ./build.ps1 -TestsOut "$env:RUNNER_TEMP/Tests.exe"
+      - name: Essais des calculs du cadre
+        shell: pwsh
+        run: |
+          & "$env:RUNNER_TEMP/Tests.exe"
+          if ($LASTEXITCODE) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CadreCapture
+          path: CadreCapture.exe
+          if-no-files-found: error

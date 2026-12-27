@@ -19,4 +19,4 @@ CadreCapture est tenu par une seule personne, sur son temps libre : il n'y a pas
 ## Bon à savoir
 
 - Télécharge l'application uniquement depuis les [versions publiées](https://github.com/tibakaramokochrist-ux/CadreCapture/releases) de ce dépôt.
-- L'application n'est pas signée, donc Windows peut afficher un avertissement. En cas de doute, fabrique-la toi-même avec `build.ps1`.
+- L'application n'est pas encore signée, donc Windows peut afficher un avertissement ou la bloquer. Voir la [politique de signature du code](CODE_SIGNING.md).

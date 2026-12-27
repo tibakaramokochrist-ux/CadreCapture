@@ -80,8 +80,11 @@ winget install Gyan.FFmpeg
 
 **3. Ouvre `CadreCapture.exe`.**
 
-> [!NOTE]
-> L'application n'est pas signée, donc Windows peut afficher un avertissement à la première ouverture. Si tu l'as bien téléchargée depuis cette page, clique sur **Informations complémentaires**, puis **Exécuter quand même**. Tu peux aussi la fabriquer toi-même à partir du code.
+> [!IMPORTANT]
+> L'application n'est pas encore signée, donc Windows peut réagir à la première ouverture. Deux messages sont possibles :
+>
+> - **« Windows a protégé votre ordinateur »** : si tu l'as bien téléchargée depuis cette page, clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+> - **« Le Contrôle intelligent des applications a bloqué une application »** : ce PC n'accepte pas les applications non signées, et Windows ne permet pas d'exception pour une seule application. Attends une version signée plutôt que de désactiver cette protection. Où on en est : [signature du code](CODE_SIGNING.md).
 
 <details>
 <summary><b>La fabriquer soi-même</b></summary>
@@ -96,6 +99,14 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 `CadreCapture.exe` apparaît dans le dossier. Aucun logiciel de développement à installer : le script utilise le compilateur déjà présent dans Windows.
 
 </details>
+
+### Désinstaller
+
+1. Clique droit sur l'icône de CadreCapture près de l'heure, puis **Quitter**.
+2. Supprime le dossier où tu as rangé `CadreCapture.exe`. Tes réglages, dans `CadreCapture.ini`, partent avec.
+3. Tes captures restent dans le dossier `CadreCapture` de ton profil Windows, ou dans celui que tu as choisi. Supprime-le si tu n'en veux plus.
+
+CadreCapture n'installe rien d'autre et n'envoie rien sur Internet.
 
 ## Raccourcis
 
@@ -176,6 +187,10 @@ Pour lancer les essais des calculs, sur 200 000 cadres tirés au hasard :
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -TestsOut .\Tests.exe
 .\Tests.exe
 ```
+
+## Code signing policy
+
+CadreCapture n'est pas encore signé. Les règles de signature, les rôles et la vie privée sont dans la [politique de signature du code](CODE_SIGNING.md).
 
 ## Licence
 

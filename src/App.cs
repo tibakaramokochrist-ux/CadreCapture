@@ -14,7 +14,10 @@ using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("CadreCapture")]
+[assembly: AssemblyProduct("CadreCapture")]
 [assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyInformationalVersion("1.1.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace CadreCapture
